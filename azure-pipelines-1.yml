@@ -69,7 +69,7 @@ stages:
                 inputs:
                   command: 'test'
                   projects: '$(Pipeline.Workspace)/playwright-raw/PlaywrightTests.dll'
-                  arguments: '--settings settings.runsettings'
+                  arguments: '--settings $(Pipeline.Workspace)/playwright-raw/settings.runsettings'
                 displayName: 'run the playwright tests'
 
                 
