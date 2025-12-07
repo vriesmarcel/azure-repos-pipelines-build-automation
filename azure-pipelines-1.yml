@@ -51,6 +51,23 @@ stages:
                   appname: ${{ variables.appname }}
                   resourcegroup: ${{ variables.resourcegroup }}
                   serviceconnectionname : 'psgloboticket-sp'
+              - task: DotNetCoreCLI@2
+                inputs:
+                  command: 'build'
+                  projects: 'PlaywrightTests/PlaywrightTests.csproj'
+                  arguments: '--settings settings.runsettings'
+                displayName: 'Build the playwright tests'
+              
+              - script: pwsh ./PlaywrightTests/bin/debug/net10/playwright.ps1 install --with-deps
+                displayName: 'Install Playwright Browsers'
+
+              - task: DotNetCoreCLI@2
+                inputs:
+                  command: 'test'
+                  projects: 'PlaywrightTests/PlaywrightTests.csproj'
+                  arguments: '--settings settings.runsettings'
+                displayName: 'Run Basic Happy Path Browser Scenario'
+                
               - task: AzureCLI@2
                 inputs:
                   azureSubscription: 'psgloboticket-sp'

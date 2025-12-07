@@ -1,4 +1,5 @@
-﻿using Tests.Playwright.PageObjects;
+﻿using Microsoft.Playwright;
+using Tests.Playwright.PageObjects;
 
 namespace PlaywrightTests;
 
@@ -7,6 +8,7 @@ public class SimpleTest : PageTest
 {
 
        public string StartPage = "https://globoticket-frontend-dpfbe7hxa6d2bdab.westeurope-01.azurewebsites.net/";
+       
         [TestMethod] 
         public void BrowseHappyPath()
         {
@@ -21,4 +23,15 @@ public class SimpleTest : PageTest
                 .IsOrderPlaced();
             Assert.IsTrue(BuyticketResult);
         }
+
+    public override BrowserNewContextOptions ContextOptions()
+    {
+        return new BrowserNewContextOptions
+        {
+        ViewportSize = new() { Width = 1280, Height = 720 },
+        RecordVideoDir = this.TestContext.ResultsDirectory,
+        RecordVideoSize = new() { Width = 1280, Height = 720 },
+        IgnoreHTTPSErrors = true,
+        };
+    }
 }
