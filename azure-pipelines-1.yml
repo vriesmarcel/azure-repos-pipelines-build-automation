@@ -55,14 +55,20 @@ stages:
               - download: azure-repos-pipelines-build-automation
                 artifact: playwright
                 displayName: Download Tests
+              - task: ExtractFiles@1
+                inputs:
+                  archiveFilePatterns: '$(Agent.BuildDirectory)/**/playwright.zip'
+                  destinationFolder: '$(Pipeline.Workspace)/playwright-raw'
+                  cleanDestinationFolder: true
+                  overwriteExistingFiles: false
 
-              - script: pwsh $(Pipeline.Workspace)/playwright/playwright.ps1 install --with-deps
+              - script: pwsh $(Pipeline.Workspace)/playwright-raw/playwright.ps1 install --with-deps
                 displayName: 'Install Playwright Browsers'
                 
               - task: DotNetCoreCLI@2
                 inputs:
                   command: 'test'
-                  projects: '$(Pipeline.Workspace)/playwright/PlaywrightTests.dll'
+                  projects: '$(Pipeline.Workspace)/playwright-raw/PlaywrightTests.dll'
                   arguments: '--settings settings.runsettings'
                 displayName: 'run the playwright tests'
 
