@@ -1,0 +1,31 @@
+parameters:
+- name: 'appname'
+  default: ''
+- name: 'resourcegroup'
+  default: '' 
+  type: string
+- name: 'serviceconnectionname'
+  default: ''
+  type: string
+
+steps: 
+  - task: AzureCLI@2
+    condition: ${{ and(ne(parameters.appname, ''), ne(parameters.resourcegroup, ''), ne(parameters.serviceconnectionname, ''))}}
+    inputs:
+        azureSubscription: ${{ parameters.serviceconnectionname }}
+        scriptType: 'bash'
+        scriptLocation: 'inlineScript'
+        inlineScript: |
+          appserviceURl=$(az webapp show --name ${{parameters.appname}} --resource-group ${{parameters.resourcegroup}} --query defaultHostName -o tsv)
+          response='{"status": "Unhealthy"}'
+          status=$(echo "$response" | jq -r '.status')
+          while [[ "$status" != "Healthy" ]]; 
+          do
+            echo "Waiting for health endpoint..."
+            sleep 1
+            response=$(curl -H 'Cache-Control: no-cache' -s "https://$appserviceURl/health/ready")
+            status=$(echo "$response" | jq -r '.status')
+            echo "checking status at endpoint: https://$appserviceURl/health/ready"
+            echo "Health endpoint current status :" $status
+          done
+    displayName: 'Check deployment readyness'
