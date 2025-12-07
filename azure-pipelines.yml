@@ -8,11 +8,12 @@ pool:
 steps:
 - checkout: self #use the default git repo in this project
   fetchDepth: 0 # needed for the gitversion tool, default is no history
-- task: UseGitVersion@5
+- task: gitversion-setup@4
   displayName: gitversion
   inputs:
     versionSpec: '5.x'
-    updateAssemblyInfo: true
+
+- task: gitversion-execute@4
 
 - task: DotNetCoreCLI@2
   displayName: Build
