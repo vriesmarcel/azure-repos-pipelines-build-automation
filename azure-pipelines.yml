@@ -35,9 +35,20 @@ steps:
     command: 'publish'
     publishWebProjects: true
     arguments: '-o $(Build.ArtifactStagingDirectory)/Output'
+- task: DotNetCoreCLI@2
+  inputs:
+    command: 'publish'
+    projects: 'PlaywrightTests/PlaywrightTests.csproj'
+    arguments: '-o $(Build.ArtifactStagingDirectory)/playwright'
     
 - task: PublishBuildArtifacts@1
   inputs:
-    PathtoPublish: '$(Build.ArtifactStagingDirectory)'
+    PathtoPublish: '$(Build.ArtifactStagingDirectory)/Output'
     ArtifactName: 'drop'
+    publishLocation: 'Container'
+
+- task: PublishBuildArtifacts@1
+  inputs:
+    PathtoPublish: '$(Build.ArtifactStagingDirectory)/playwright'
+    ArtifactName: 'playwright'
     publishLocation: 'Container'
