@@ -5,9 +5,9 @@ namespace Tests.Playwright.PageObjects
 {
     public class CheckOutPage
     {
-        private PlaywrightTestWithArtifact testContext;
+        private IPage testContext;
 
-        public CheckOutPage(PlaywrightTestWithArtifact testContext)
+        public CheckOutPage(IPage testContext)
         {
 
             this.testContext = testContext;
@@ -15,7 +15,7 @@ namespace Tests.Playwright.PageObjects
 
         public bool IsOrderPlaced()
         {
-            return testContext.Page.GetByRole(AriaRole.Heading, new() { Name = "Thank you for your order!" }).IsVisibleAsync().Result;
+            return testContext.GetByRole(AriaRole.Heading, new() { Name = "Thank you for your order!" }).IsVisibleAsync().Result;
         }
     }
 }

@@ -6,20 +6,20 @@ namespace Tests.Playwright.PageObjects
 {
     internal class HomePage
     {
-        PlaywrightTestWithArtifact testContext;
-        public static HomePage GetHomePage(PlaywrightTestWithArtifact testContext, string homepageurl)
+        IPage testContext;
+        public static HomePage GetHomePage(IPage testContext, string homepageurl)
         {
-            testContext.Page.GotoAsync(homepageurl).Wait();
+            testContext.GotoAsync(homepageurl).Wait();
             return new HomePage(testContext);
         }
 
-        protected HomePage(PlaywrightTestWithArtifact testContext) {
+        protected HomePage(IPage testContext) {
 
             this.testContext = testContext;
         }
         public TicketDetailPage SelectTicket(string concertName)
         {
-            var element = this.testContext.Page.GetByRole(AriaRole.Row)
+            var element = this.testContext.GetByRole(AriaRole.Row)
                 .Filter(new() { HasText = concertName });
             element.GetByRole(AriaRole.Cell, new() { Name = "PURCHASE DETAILS" }).ClickAsync().Wait();
 

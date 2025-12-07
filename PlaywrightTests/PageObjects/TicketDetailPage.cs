@@ -6,9 +6,9 @@ namespace Tests.Playwright.PageObjects
     internal class TicketDetailPage
     {
 
-        private PlaywrightTestWithArtifact testContext;
+        private IPage testContext;
 
-        internal TicketDetailPage(PlaywrightTestWithArtifact testContext)
+        internal TicketDetailPage(IPage testContext)
         {
 
             this.testContext = testContext;
@@ -17,10 +17,10 @@ namespace Tests.Playwright.PageObjects
 
         public ShopingBasket BuyTicket()
         {
-            var element = testContext.Page.GetByRole(AriaRole.Button, new() { Name = "PLACE ORDER" });
+            var element = testContext.GetByRole(AriaRole.Button, new() { Name = "PLACE ORDER" });
             element.ClickAsync().Wait();
 
-            element = testContext.Page.GetByRole(AriaRole.Link, new() { Name = "CHECKOUT" });
+            element = testContext.GetByRole(AriaRole.Link, new() { Name = "CHECKOUT" });
              element.ClickAsync().Wait();
             return new ShopingBasket(testContext);
         }
