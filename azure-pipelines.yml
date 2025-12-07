@@ -19,8 +19,7 @@ steps:
   displayName: Build
   inputs:
     command: build
-    projects: '$(solution)'
-    configuration: '$(buildConfiguration)'
+    projects: 'globoticket-dapr.sln'
     versioningScheme: byEnvVar
     versionEnvVar: 'GitVersion.SemVer'
 
