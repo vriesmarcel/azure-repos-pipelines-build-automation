@@ -1,7 +1,7 @@
 resources:
   pipelines:
     - pipeline: dependent-cd
-      source: azure-repos-pipelines-build-automation
+      source: azure-pipelines
       trigger:
         branches:
           include:
