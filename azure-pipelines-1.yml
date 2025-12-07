@@ -57,7 +57,7 @@ stages:
                 displayName: Download Tests
               - task: ExtractFiles@1
                 inputs:
-                  archiveFilePatterns: '$(Agent.BuildDirectory)/**/playwright.zip'
+                  archiveFilePatterns: '$(Agent.BuildDirectory)/**/PlaywrightTests.zip'
                   destinationFolder: '$(Pipeline.Workspace)/playwright-raw'
                   cleanDestinationFolder: true
                   overwriteExistingFiles: false
