@@ -1,0 +1,98 @@
+resources:
+  pipelines:
+    - pipeline: dependent-cd
+      source: azure-repos-pipelines-build-automation
+      trigger:
+        branches:
+          include:
+            - main
+
+variables:
+  slotname : staging
+  appname : globoticket-frontend
+  resourcegroup: globoticket
+  
+stages:
+  - stage: Deploy_Staging
+    jobs:
+      - deployment: Deployment
+        displayName: Globoticket Deployment
+        pool:
+          vmImage: 'ubuntu-latest'
+        environment: 'staging'
+        strategy:
+          runOnce:
+            preDeploy:
+              steps:
+                - task: AzureCLI@2
+                  inputs:
+                    azureSubscription: 'psgloboticket-sp'
+                    scriptType: 'bash'
+                    scriptLocation: 'inlineScript'
+                    inlineScript: 'az webapp deployment slot create --name $(appname) --resource-group $(resourcegroup) --slot $(slotname)'
+            deploy:
+              steps:
+                - script: echo deploy updates...
+                - task: AzureRmWebAppDeployment@4
+                  name: DeployWebApp
+                  inputs:
+                    ConnectionType: 'AzureRM'
+                    azureSubscription: 'psgloboticket-sp'
+                    appType: 'webApp'
+                    WebAppName: ${{ variables.appname }}
+                    deployToSlotOrASE: true
+                    ResourceGroupName: ${{ variables.resourcegroup }}
+                    SlotName: 'staging'
+                    packageForLinux: '$(Agent.BuildDirectory)/**/frontend.zip'
+            routeTraffic:
+              steps:
+              - template: validate-webapp-deployment-template.yml
+                parameters:
+                  appname: ${{ variables.appname }}
+                  resourcegroup: ${{ variables.resourcegroup }}
+                  serviceconnectionname : 'psgloboticket-sp'
+              - task: AzureCLI@2
+                inputs:
+                  azureSubscription: 'psgloboticket-sp'
+                  scriptType: 'bash'
+                  scriptLocation: 'inlineScript'
+                  inlineScript: 'az webapp traffic-routing set --distribution $(slotname)=10 --name $(appname) --resource-group $(resourcegroup)'
+              - task: AzureCLI@2
+                inputs:
+                  azureSubscription: 'psgloboticket-sp'
+                  scriptType: 'bash'
+                  scriptLocation: 'inlineScript'
+                  inlineScript: 'az webapp traffic-routing set --distribution $(slotname)=20 --name $(appname) --resource-group $(resourcegroup)'
+              - task: AzureCLI@2
+                inputs:
+                  azureSubscription: 'psgloboticket-sp'
+                  scriptType: 'bash'
+                  scriptLocation: 'inlineScript'
+                  inlineScript: 'az webapp traffic-routing set --distribution $(slotname)=30 --name $(appname) --resource-group $(resourcegroup)'
+
+            on:
+              success:
+                steps:
+                  - task: AzureCLI@2
+                    inputs:
+                      azureSubscription: 'psgloboticket-sp'
+                      scriptType: 'bash'
+                      scriptLocation: 'inlineScript'
+                      inlineScript: 'az webapp deployment slot swap --slot $(slotname)  --name $(appname) --resource-group $(resourcegroup)'
+  
+  - stage: Deploy_Production
+    jobs: 
+    - deployment: Production
+      pool:
+        vmImage: 'ubuntu-latest'
+      environment: 'Production'
+      strategy:
+        runOnce:
+          deploy:
+            steps:
+               - task: AzureCLI@2
+                 inputs:
+                   azureSubscription: 'psgloboticket-sp'
+                   scriptType: 'bash'
+                   scriptLocation: 'inlineScript'
+                   inlineScript: 'az webapp traffic-routing clear --name $(appname) --resource-group $(resourcegroup)'
