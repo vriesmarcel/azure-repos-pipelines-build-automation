@@ -8,7 +8,7 @@ public class SimpleTest : PageTest
 
        public string StartPage = "https://globoticket-frontend-dpfbe7hxa6d2bdab.westeurope-01.azurewebsites.net/";
         [TestMethod] 
-        public void SimpleTest()
+        public void BrowseHappyPath()
         {
             var homepage = System.Environment.GetEnvironmentVariable("homepage");
             if (!string.IsNullOrWhiteSpace(homepage))
