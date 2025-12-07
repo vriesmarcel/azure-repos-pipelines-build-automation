@@ -11,7 +11,11 @@
     <PackageReference Include="Microsoft.Playwright.MSTest.v4" Version="1.55.0" />
     <PackageReference Include="MSTest" Version="4.0.1" />
   </ItemGroup>
-
+  <ItemGroup>
+  <Content Include="**\*.runsettings">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
   <ItemGroup>
     <Using Include="Microsoft.Playwright.MSTest" />
     <Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
