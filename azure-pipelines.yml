@@ -1,41 +1,35 @@
-# ASP.NET
-# Build and test ASP.NET projects.
-# Add steps that publish symbols, save build artifacts, deploy, and more:
-# https://docs.microsoft.com/azure/devops/pipelines/apps/aspnet/build-aspnet-4
-
+name: azure-repos-pipelines-build-automation
 trigger:
-- main
+ - main
 
 pool:
-  vmImage: 'windows-latest'
-
-variables:
-  solution: '**/*.sln'
-  buildPlatform: 'Any CPU'
-  buildConfiguration: 'Release'
+  vmImage: ubuntu-latest
 
 steps:
-- task: NuGetToolInstaller@1
-
-- task: NuGetCommand@2
+- checkout: self #use the default git repo in this project
+  fetchDepth: 0 # needed for the gitversion tool, default is no history
+- task: gitversion/setup@1
   inputs:
-    restoreSolution: '$(solution)'
-
-- task: VSBuild@1
+    versionSpec: '5.x'
+- task: gitversion/execute@1
+  displayName: Determine SemVer
+  
+- script: dotnet build
+  displayName: 'Build the solution'
+- task: DotNetCoreCLI@2
   inputs:
-    solution: '$(solution)'
-    msbuildArgs: '/p:DeployOnBuild=true /p:WebPublishMethod=Package /p:PackageAsSingleFile=true /p:SkipInvalidConfigurations=true /p:PackageLocation="$(build.artifactStagingDirectory)"'
-    platform: '$(buildPlatform)'
-    configuration: '$(buildConfiguration)'
-
-- task: NodeTool@0
+    command: 'test'
+    projects: 'unittests/unittests.csproj'
+    arguments: '--collect "Code coverage"'
+  displayName: 'Test the solution'
+- task: DotNetCoreCLI@2
   inputs:
-   versionSpec: '16.x'
-  displayName: 'Install Node.js'
-
-- script: npm install && npx playwright install
-  displayName: 'Install Playwright and Dependencies'
-- task: VSTest@2
+    command: 'publish'
+    publishWebProjects: true
+    arguments: '-o $(Build.ArtifactStagingDirectory)/Output'
+    
+- task: PublishBuildArtifacts@1
   inputs:
-    platform: '$(buildPlatform)'
-    configuration: '$(buildConfiguration)'
+    PathtoPublish: '$(Build.ArtifactStagingDirectory)'
+    ArtifactName: 'drop'
+    publishLocation: 'Container'
