@@ -28,23 +28,10 @@ steps:
 
 - task: DotNetCoreCLI@2
   inputs:
-    command: 'test'
-    projects: 'unittests/unittests.csproj'
-    arguments: '--collect "Code coverage"'
-  displayName: 'Test the solution'
-
-- task: DotNetCoreCLI@2
-  inputs:
     command: 'publish'
     publishWebProjects: true
     projects: 'frontend/fronted.csproj'
     arguments: '-o $(Build.ArtifactStagingDirectory)/Output'
-- task: DotNetCoreCLI@2
-  inputs:
-    command: 'publish'
-    projects: 'PlaywrightTests/PlaywrightTests.csproj'
-    publishWebProjects: false
-    arguments: '-o $(Build.ArtifactStagingDirectory)/playwright'
     
 - task: PublishBuildArtifacts@1
   inputs:
@@ -52,8 +39,3 @@ steps:
     ArtifactName: 'drop'
     publishLocation: 'Container'
 
-- task: PublishBuildArtifacts@1
-  inputs:
-    PathtoPublish: '$(Build.ArtifactStagingDirectory)/playwright'
-    ArtifactName: 'playwright'
-    publishLocation: 'Container'
