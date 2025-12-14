@@ -15,6 +15,9 @@ steps:
 
 - task: gitversion-execute@3
 
+- task: NuGetAuthenticate@1
+  displayName: 'Authenticate to Azure Artifacts'
+
 - task: DotNetCoreCLI@2
   displayName: Build
   inputs:
