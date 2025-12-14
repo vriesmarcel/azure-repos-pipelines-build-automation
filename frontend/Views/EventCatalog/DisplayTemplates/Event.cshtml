@@ -1,5 +1,5 @@
 ﻿@model GloboTicket.Frontend.Models.Api.Event
-<tr class="@(Model.IsOnSpecialOffer ? "special-offer-row" : "")">
+<tr class="@(Model.IsOnSpecialOffer ? "special-offer-row" : "")" style="cursor: pointer;" onclick="window.location='@Url.Action("Detail", "EventCatalog", new { eventId = Model.EventId })'">
     <td>
         <img class="artistPic" src="@Model.ImageUrl" alt="Artist pic" />
         @if (Model.IsOnSpecialOffer)
