@@ -34,6 +34,13 @@ steps:
 - task: DotNetCoreCLI@2
   inputs:
     command: 'publish'
+    projects: 'PlaywrightTests/PlaywrightTests.csproj'
+    publishWebProjects: false
+    arguments: '-o $(Build.ArtifactStagingDirectory)/playwright'
+
+- task: DotNetCoreCLI@2
+  inputs:
+    command: 'publish'
     publishWebProjects: true
     projects: 'frontend/fronted.csproj'
     arguments: '-o $(Build.ArtifactStagingDirectory)/Output'
@@ -42,5 +49,11 @@ steps:
   inputs:
     PathtoPublish: '$(Build.ArtifactStagingDirectory)/Output'
     ArtifactName: 'drop'
+    publishLocation: 'Container'
+
+- task: PublishBuildArtifacts@1
+  inputs:
+    PathtoPublish: '$(Build.ArtifactStagingDirectory)/playwright'
+    ArtifactName: 'playwright'
     publishLocation: 'Container'
 
