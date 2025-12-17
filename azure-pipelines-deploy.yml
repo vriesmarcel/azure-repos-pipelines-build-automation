@@ -51,6 +51,26 @@ stages:
                   appname: ${{ variables.appname }}
                   resourcegroup: ${{ variables.resourcegroup }}
                   serviceconnectionname : 'psgloboticket-sp'
+
+              - download: azure-repos-pipelines-build-automation
+                artifact: playwright
+                displayName: Download Tests
+              - task: ExtractFiles@1
+                inputs:
+                  archiveFilePatterns: '$(Agent.BuildDirectory)/**/PlaywrightTests.zip'
+                  destinationFolder: '$(Pipeline.Workspace)/playwright-raw'
+                  cleanDestinationFolder: true
+                  overwriteExistingFiles: false
+
+              - script: pwsh $(Pipeline.Workspace)/playwright-raw/playwright.ps1 install --with-deps
+                displayName: 'Install Playwright Browsers'
+              - task: DotNetCoreCLI@2
+                inputs:
+                  command: 'test'
+                  projects: '$(Pipeline.Workspace)/playwright-raw/PlaywrightTests.dll'
+                  arguments: '--settings $(Pipeline.Workspace)/playwright-raw/settings.runsettings'
+                displayName: 'run the playwright tests'
+
                 
               - task: AzureCLI@2
                 inputs:
